@@ -1,0 +1,382 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Veil of the Forest — Day & Night</title><style>
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(#668582,#bdc5a8 55%,#536d59);color:#eee9d8;font:14px system-ui;overflow:hidden}canvas{display:block;width:100vw;height:100vh}#hud{position:fixed;inset:24px 30px;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;text-shadow:0 2px 5px #172218}.row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.bottom{align-items:flex-end}.ey{font-size:10px;letter-spacing:.25em;color:#ded1a7;text-transform:uppercase}h1,h2,p{margin:0}h1{font:26px Georgia;letter-spacing:.12em;margin:5px 0}h2{font:24px Georgia;margin:5px 0}.mission{border-left:2px solid #d0bb80;padding-left:14px}.muted{font-size:12px;color:#e1e4d3}.right{text-align:right}.meter{width:145px;height:4px;background:#cbd3ad55;margin:8px 0}.meter i{display:block;height:100%;background:#d1d49d}.keys{font-size:11px;text-align:right;line-height:1.8}.overlay{position:fixed;inset:0;display:grid;place-items:center;background:#101b15a8;backdrop-filter:blur(5px)}#menu{display:none}.card{width:min(480px,92vw);padding:28px;background:#142019ed;border:1px solid #a8ab795e;box-shadow:0 15px 60px #0006}.card h2{font:38px Georgia;color:#eee0b8}.card p{line-height:1.6;color:#d6ddce;margin:12px 0}button{border:0;background:#cbbb88;color:#172119;padding:12px 20px;font-weight:700;cursor:pointer}#msg,#prompt{position:fixed;left:50%;transform:translateX(-50%);background:#142019c9;border:1px solid #9b9c6b66;padding:8px 14px;display:none;pointer-events:none}#msg{top:22%}#prompt{top:60%}.ret{position:fixed;left:50%;top:50%;width:5px;height:5px;border-radius:50%;background:#eee8cd;pointer-events:none}#map{width:100%;height:auto;display:none;background:#25362b}#error{display:none;position:fixed;inset:20%;background:#17241b;padding:20px}
+
+#hurt,#flash{position:fixed;inset:0;pointer-events:none;opacity:0}#hurt{background:radial-gradient(ellipse,transparent 43%,#780e0caa 79%,#3c0605 100%)}#flash{background:#e7d9ba22}#miniWrap{position:fixed;right:30px;top:112px;width:132px;padding:5px;background:#122019ba;border:1px solid #bcb58b88;pointer-events:none}#mini{width:120px;height:120px}#miniLabel{text-align:center;font-size:9px;letter-spacing:.18em;color:#e3d9ab}#healthWrap{margin-top:9px}#healthbar{background:#d89b83}#map{cursor:crosshair}#maptools{display:none;gap:8px;margin:8px 0}#maptools button{padding:7px 12px;margin:0}#maptools span{align-self:center;font-size:11px;color:#d3d5be}.danger{color:#efb19a}
+ .card{max-height:94vh;overflow:auto}.card h2,.card p{overflow-wrap:anywhere}#menu .card{width:min(540px,94vw)}
+#sealArt{display:none;width:100px;height:100px;margin:4px 0 14px;border-radius:50%;place-items:center;color:#f5dfa1;font:34px Georgia;background:radial-gradient(circle,#796135 0%,#302b1b 44%,transparent 45%),repeating-conic-gradient(#a58b51 0deg 3deg,#534328 3deg 9deg);border:2px solid #c1a465;box-shadow:0 0 28px #c3a45d55}
+#caption{display:none;position:fixed;left:50%;bottom:13%;transform:translateX(-50%);max-width:min(640px,85vw);width:max-content;background:#111c16e8;border-left:2px solid #c5ae77;padding:10px 16px;line-height:1.5;pointer-events:none;text-align:center;color:#f1e8d0}#captionHi{color:#d0d8c4}#mtxt{white-space:pre-line;line-height:1.6}#voiceStatus{margin-top:6px}.keys{max-width:58vw} @media(max-width:750px){#hud{inset:12px}.keys{font-size:9px}#miniWrap{right:12px;top:150px;width:90px}#mini{width:78px;height:78px}.mission h2{font-size:18px}}
+#safetyHud{white-space:pre-line;position:fixed;left:30px;top:112px;padding:8px 12px;border-left:2px solid #89c8c9;background:#13231dbb;color:#dbe8d9;font-size:12px;line-height:1.5;pointer-events:none}#shieldVignette{position:fixed;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 75px 12px #64c8e688}#safetyHud b{color:#a8e2e2}
+#wildlifeHud{position:fixed;left:30px;top:216px;max-width:250px;color:#eee0bc;background:#13231dbb;padding:4px 9px;font-size:12px;pointer-events:none}#wildlifeHud:empty{display:none}
+
+#sky,#view{position:fixed;inset:0;width:100vw;height:100vh}#sky{z-index:0;pointer-events:none}#view{z-index:1}
+#hud,.ret,#shieldVignette,#safetyHud,#wildlifeHud,#hurt,#flash,#miniWrap,#msg,#caption,#prompt,#error,#clockHud{z-index:3}.overlay{z-index:10}
+#clockHud{position:fixed;top:20px;left:50%;transform:translateX(-50%);text-align:center;background:#111d19c9;border:1px solid #bdba8877;padding:8px 16px;color:#eee6cf;pointer-events:none;font-size:12px;white-space:nowrap}
+#clockTime{font:22px Georgia,serif;letter-spacing:.12em}#warmBar{height:4px;width:125px;background:#768a8066;margin:5px auto}#warmFill{height:100%;background:#e1ba79;width:100%}
+@media(max-width:800px){#clockHud{top:95px;padding:5px 9px}#clockTime{font-size:17px}}
+
+#inventoryPanel{display:none;margin:14px 0}#inventoryPanel.inventoryGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.inventorySlot{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:112px;padding:10px 5px;background:#23372c;color:#ede4c9;border:1px solid #aa9b6c77;border-radius:6px;text-align:center;font-size:12px;overflow-wrap:anywhere}.inventorySlot:hover{border-color:#dfc47e;background:#304436}.slotIcon{font:30px Georgia;color:#e1c477}.inventorySlot small{color:#c0cdbb;font-weight:400}
+#awardScene{display:none;overflow:hidden;border:1px solid #9d814a66;background:radial-gradient(ellipse at 50% 42%,#6d542b66,#162119 72%);margin:14px 0;border-radius:8px}#awardScene svg{width:100%;height:auto;display:block}
+#awardScene .relicFloat{transform-origin:50% 50%;animation:revealRelic 2s cubic-bezier(.2,.65,.2,1) both,hoverRelic 3s 2s ease-in-out infinite}#awardScene .halo{transform-origin:50% 44%;animation:turnHalo 22s linear infinite}#awardScene .sparkles{animation:glimmer 2s ease-in-out infinite}
+@keyframes revealRelic{0%{opacity:0;translate:0 35px;scale:.6}65%{opacity:1;translate:0 -4px;scale:1.06}100%{opacity:1;translate:0 0;scale:1}}
+@keyframes hoverRelic{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}@keyframes turnHalo{to{transform:rotate(360deg)}}@keyframes glimmer{50%{opacity:.4}}
+#newExpedition{display:none;background:#354437;color:#e4ddc5;margin:6px 0;padding:8px 12px;font-size:12px}
+@media(max-width:420px){#inventoryPanel.inventoryGrid{grid-template-columns:1fr}.inventorySlot{min-height:54px;flex-direction:row;justify-content:space-around}}
+@media(prefers-reduced-motion:reduce){#awardScene *{animation:none!important}}
+</style></head><body><canvas id="sky" aria-hidden="true"></canvas><canvas id="view"></canvas><div class="ret"></div><div id="hud"><div class="row"><div><div class="ey">Expedition / यात्रा · 01</div><h1>VEIL OF THE FOREST</h1><div class="muted" id="compass"></div></div><div class="right"><div class="ey">Stamina / ऊर्जा</div><div class="meter"><i id="bar"></i></div><div class="muted" id="stam"></div><div id="healthWrap"><div class="ey">Health / स्वास्थ्य</div><div class="meter"><i id="healthbar"></i></div><div class="muted" id="hp">100%</div><div class="muted" id="medCount">Medkits / मेडिकिट 0</div></div><div class="muted" id="voiceStatus"></div></div></div><div class="row bottom"><div class="mission"><div class="ey">Field objective / लक्ष्य</div><h2 id="goal">Find the first inscription / पहला शिलालेख खोजें</h2><div class="muted" id="distance"></div></div><div class="keys">WASD Move / चलें · Shift Sprint / दौड़ें · Drag or arrows Look / देखें<br>E Read or pick up / पढ़ें या उठाएँ · H Medkit / मेडिकिट · C Mouse lock / माउस लॉक<br>B Backpack / बैकपैक · M Map / नक्शा · G Wildlife guide / वन्यजीव · V Sound / ध्वनि · N Voice / आवाज़<br>R Shield / शील्ड · F Deterrent / दूर रखने की ध्वनि<br>Shift near danger: emergency sprint / खतरे में Shift से तेज़ दौड़<br>T Rest in safe zone / सुरक्षित क्षेत्र में आराम · L Voice language / भाषा · Q Supply / सामग्री · Esc Pause / विराम</div></div></div><div id="clockHud"><div id="clockTime"></div><div id="dayPhase"></div><div id="warmBar"><div id="warmFill"></div></div><div id="warmText"></div></div><div id="shieldVignette"></div><div id="safetyHud"></div><div id="wildlifeHud"></div><div id="hurt"></div><div id="flash"></div><div id="miniWrap"><canvas id="mini" width="120" height="120"></canvas><div id="miniLabel">N · LOCAL MAP / स्थानीय नक्शा</div></div><div id="msg"></div><div id="caption" aria-live="polite"><div id="captionEn"></div><div id="captionHi"></div></div><div id="prompt"></div>
+<div id="start" class="overlay"><div class="card"><div class="ey">Third-person wilderness expedition / जंगल की खोज</div><h2>Veil of the Forest</h2><div class="ey">जंगल का रहस्य</div><p>Explore five inscriptions honoring Ganesha, Shiva, Vishnu, Brahma and Mother Kali. Find the symbolic memory of Parashurama’s bow in the final temple.<br>गणेश, शिव, विष्णु, ब्रह्मा और माँ काली के पाँच शिलालेख खोजें। अंतिम मंदिर में परशुराम के धनुष की दिव्य स्मृति प्राप्त करें।</p><p>WASD to move. Drag to look or press C for mouse lock. E reads inscriptions and picks up medkits. H uses a medkit. M opens the map. G opens the wildlife guide. R activates a shield. F sends a deterrent pulse. Shift near danger activates emergency sprint. T rests for four hours in a safe zone. N toggles voice and L changes its language.<br>WASD से चलें। कैमरा घुमाने के लिए माउस खींचें या C दबाएँ। E से पढ़ें और मेडिकिट उठाएँ। H से मेडिकिट इस्तेमाल करें। M से नक्शा और G से वन्यजीव मार्गदर्शिका खोलें। R से शील्ड और F से जानवरों को दूर रखने वाला साउंड चलाएँ। खतरे में Shift से तेज़ दौड़ें। सुरक्षित क्षेत्र में T से चार घंटे आराम करें। N से आवाज़ और L से भाषा बदलें।</p><button id="begin">Begin expedition / यात्रा शुरू करें</button></div></div>
+<div id="menu" class="overlay"><div class="card"><div class="ey" id="ml"></div><div id="sealArt" aria-hidden="true">ॐ</div><h2 id="mt"></h2><p id="mtxt"></p><div id="awardScene"><svg viewBox="0 0 360 185" role="img" aria-label="Ceremonial golden bow trophy / सुनहरा धनुष पुरस्कार" xmlns="http://www.w3.org/2000/svg">
+<defs><linearGradient id="goldArt" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0b1"/><stop offset=".38" stop-color="#d3a34e"/><stop offset=".7" stop-color="#fff0ad"/><stop offset="1" stop-color="#987035"/></linearGradient><radialGradient id="aura"><stop stop-color="#e9c877" stop-opacity=".48"/><stop offset="1" stop-color="#e9c877" stop-opacity="0"/></radialGradient></defs>
+<ellipse cx="180" cy="85" rx="155" ry="83" fill="url(#aura)"/><g class="halo" fill="none" stroke="#d9b763" opacity=".65"><circle cx="180" cy="82" r="66" stroke-dasharray="2 5"/><circle cx="180" cy="82" r="56" stroke-width=".7"/></g>
+<g class="relicFloat" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M118 17 Q110 30 126 43 Q150 60 151 82 Q150 106 126 124 Q110 137 118 150" stroke="#6e4b22" stroke-width="13"/><path d="M118 17 Q110 30 126 43 Q150 60 151 82 Q150 106 126 124 Q110 137 118 150" stroke="url(#goldArt)" stroke-width="9"/><path d="M119 18 L119 149" stroke="#e4cf8d" stroke-width="1.7"/><path d="M146 72 Q155 82 146 94" stroke="#f3dc91" stroke-width="12"/><path d="M146 72 Q155 82 146 94" stroke="#a16d30" stroke-width="4" stroke-dasharray="2 4"/><circle cx="118" cy="17" r="4" fill="#f8d786" stroke="none"/><circle cx="118" cy="150" r="4" fill="#f8d786" stroke="none"/><path d="M170 73 l7 9 -7 9 -7 -9z" fill="#62d6c1" stroke="#f5dd94" stroke-width="2"/></g>
+<g class="sparkles" fill="#ffe4a3"><path d="M77 53 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2z"/><path d="M225 32 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z"/><path d="M245 102 l2 4 4 2 -4 2 -2 4 -2 -4 -4 -2 4 -2z"/><circle cx="92" cy="116" r="2"/><circle cx="207" cy="59" r="2"/><circle cx="260" cy="66" r="1.6"/></g>
+<path d="M102 166 Q180 153 258 166 L250 174 Q180 184 110 174z" fill="#826335" stroke="#d7b96c" stroke-width="1.5"/><ellipse cx="180" cy="166" rx="78" ry="7" fill="#b49352" stroke="#e4cd85"/>
+</svg></div><div id="inventoryPanel"></div><button id="newExpedition">New expedition / नई यात्रा</button><canvas id="map" width="340" height="340"></canvas><div id="maptools"><button id="zin">+</button><button id="zout">−</button><button id="clearpin">Clear pin / निशान हटाएँ</button><span id="mapscale">1×</span></div><button id="resume">Resume</button></div></div><div id="error">WebGL is required. Open this file in Chrome or Edge with hardware acceleration enabled. / WebGL आवश्यक है। Chrome या Edge में हार्डवेयर एक्सेलरेशन के साथ खोलें।</div>
+<script>
+'use strict';
+const cv=document.getElementById('view'),gl=cv.getContext('webgl',{antialias:true,alpha:true}),$=id=>document.getElementById(id);
+if(!gl){$('error').style.display='block';throw Error('WebGL unavailable')}
+const V='attribute vec3 p;attribute vec3 n;attribute vec3 col;attribute float kind;uniform mat4 vp;varying vec3 P;varying vec3 N;varying vec3 C;varying float K;void main(){P=p;N=n;C=col;K=kind;gl_Position=vp*vec4(p,1.);}';
+const F='precision highp float;varying vec3 P;varying vec3 N;varying vec3 C;varying float K;uniform vec3 eye;uniform float time;uniform vec3 uLight;uniform vec3 uSky;uniform float uDay;float hash(vec3 p){p=fract(p*.1031);p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}float noise(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),f.x),mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x),mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),f.x),f.y),f.z);}void main(){vec3 n=normalize(N);float dist=length(P-eye);float fine=1.-smoothstep(20.,65.,dist);float a=noise(P*1.8),b=noise(P*8.);float d=max(dot(n,normalize(uLight)),0.);float fleck=.77+.23*noise(P*.32)+fine*(a-.5)*.28+fine*(b-.5)*.15;vec3 c=C*fleck;if(K>1.5&&K<2.5){float leaf=noise(P*3.6);if(leaf<.24*fine)discard;c*=.73+leaf*.55;}if(K>2.5&&K<3.5){float w=noise(vec3(P.x*2.,P.y*2.,P.z*.6-time*.7));c=mix(c,vec3(.62,.77,.69),w*.34);d=.75;}float l=(.14+.22*uDay)+(.23+.43*uDay)*d;c*=mix(vec3(.53,.68,1.14),vec3(1.05,1.02,.91),uDay)*l;if(K>3.5)c=C*1.05;float fog=1.-exp(-dist*.0085);gl_FragColor=vec4(mix(c,uSky,min(fog,.98)),1.);}';
+function sh(t,s){let q=gl.createShader(t);gl.shaderSource(q,s);gl.compileShader(q);if(!gl.getShaderParameter(q,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(q));return q}
+let prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,V));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,F));gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));gl.useProgram(prog);
+let attrs=['p','n','col','kind'].map(k=>gl.getAttribLocation(prog,k)),uv=gl.getUniformLocation(prog,'vp'),ue=gl.getUniformLocation(prog,'eye'),ut=gl.getUniformLocation(prog,'time');attrs.forEach(a=>gl.enableVertexAttribArray(a));gl.enable(gl.DEPTH_TEST);gl.clearColor(0,0,0,0);let ulLight=gl.getUniformLocation(prog,'uLight'),ulSky=gl.getUniformLocation(prog,'uSky'),ulDay=gl.getUniformLocation(prog,'uDay');
+const sub=(a,b)=>a.map((v,i)=>v-b[i]),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),norm=a=>{let d=Math.hypot(...a)||1;return a.map(v=>v/d)};
+function mul(a,b){let c=new Float32Array(16);for(let j=0;j<4;j++)for(let i=0;i<4;i++)for(let k=0;k<4;k++)c[j*4+i]+=a[k*4+i]*b[j*4+k];return c}
+function look(e,t){let z=norm(sub(e,t)),x=norm(cross([0,1,0],z)),y=cross(z,x);return [x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,e),-dot(y,e),-dot(z,e),1]}
+function perspective(a){let f=1/Math.tan(.52),n=.12,z=240;return [f/a,0,0,0,0,f,0,0,0,0,(z+n)/(n-z),-1,0,0,2*z*n/(n-z),0]}
+function hash(x,z){let n=Math.sin(x*127.1+z*311.7)*43758.5453;return n-Math.floor(n)}
+function noise(x,z){let i=Math.floor(x),j=Math.floor(z),a=x-i,b=z-j;a=a*a*(3-2*a);b=b*b*(3-2*b);return (hash(i,j)*(1-a)+hash(i+1,j)*a)*(1-b)+(hash(i,j+1)*(1-a)+hash(i+1,j+1)*a)*b}
+function river(x,z){return Math.abs(x-(36+Math.sin(z*.022)*19))}
+function H(x,z){let v=noise(x*.013,z*.013)*9+noise(x*.037+15,z*.037)*3+noise(x*.13,z*.13)*.7;let hills=Math.max(0,Math.abs(x)-145)*.12+Math.max(0,-z-195)*.18;let r=river(x,z);return v+hills-3*Math.max(0,1-r/7)}
+let seed=1;function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
+function tint(c,f){return c.map(v=>v*f)}
+class Builder{
+ constructor(){this.v=[]}
+ tri(a,b,c,col,k=0,ns=null){let n=norm(cross(sub(b,a),sub(c,a)));for(let [i,p] of [a,b,c].entries())this.v.push(...p,...(ns?ns[i]:n),...col,k)}
+ quad(a,b,c,d,col,k=0){this.tri(a,b,c,col,k);this.tri(a,c,d,col,k)}
+ box(x,y,z,sx,sy,sz,col,k=0,ang=0){let C=Math.cos(ang),S=Math.sin(ang),p=(a,b,c)=>[x+C*a+S*c,y+b,z-S*a+C*c],a=sx/2,b=sy/2,c=sz/2;
+ this.quad(p(-a,-b,c),p(a,-b,c),p(a,b,c),p(-a,b,c),col,k);this.quad(p(a,-b,-c),p(-a,-b,-c),p(-a,b,-c),p(a,b,-c),col,k);this.quad(p(-a,-b,-c),p(-a,-b,c),p(-a,b,c),p(-a,b,-c),col,k);this.quad(p(a,-b,c),p(a,-b,-c),p(a,b,-c),p(a,b,c),col,k);this.quad(p(-a,b,c),p(a,b,c),p(a,b,-c),p(-a,b,-c),col,k);this.quad(p(-a,-b,-c),p(a,-b,-c),p(a,-b,c),p(-a,-b,c),col,k)}
+ tube(a,b,r,s,col,k=0,n=7){let axis=norm(sub(b,a)),u=norm(cross(axis,Math.abs(axis[1])>.9?[1,0,0]:[0,1,0])),v=cross(axis,u);let pt=(p,rad,t)=>p.map((q,i)=>q+rad*(u[i]*Math.cos(t)+v[i]*Math.sin(t)));for(let i=0;i<n;i++){let t=i*6.283/n,w=(i+1)*6.283/n;this.quad(pt(a,r,t),pt(a,r,w),pt(b,s,w),pt(b,s,t),col,k)}}
+ blob(x,y,z,sx,sy,sz,col,k=0,n=7,rings=4){let pts=[],ns=[];for(let j=0;j<=rings;j++){pts[j]=[];ns[j]=[];let ph=Math.PI*j/rings;for(let i=0;i<n;i++){let t=i*6.283185/n,rx=Math.sin(ph)*Math.cos(t),ry=Math.cos(ph),rz=Math.sin(ph)*Math.sin(t),q=.82+hash(x+i*3+j*7,z+j*5)*.33;pts[j][i]=[x+rx*sx*q,y+ry*sy*q,z+rz*sz*q];ns[j][i]=norm([rx/sx,ry/sy,rz/sz])}}for(let j=0;j<rings;j++)for(let i=0;i<n;i++){let l=(i+1)%n;this.tri(pts[j][i],pts[j+1][i],pts[j+1][l],col,k,[ns[j][i],ns[j+1][i],ns[j+1][l]]);this.tri(pts[j][i],pts[j+1][l],pts[j][l],col,k,[ns[j][i],ns[j+1][l],ns[j][l]])}}
+}
+function upload(b,buf=null){let q=buf||gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,q);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(b.v),buf?gl.DYNAMIC_DRAW:gl.STATIC_DRAW);return {buf:q,n:b.v.length/10}}
+function draw(b){gl.bindBuffer(gl.ARRAY_BUFFER,b.buf);let off=[0,12,24,36];for(let i=0;i<4;i++)gl.vertexAttribPointer(attrs[i],i===3?1:3,gl.FLOAT,false,40,off[i]);gl.drawArrays(gl.TRIANGLES,0,b.n)}
+const sites=[[-87,103],[103,53],[-112,-17],[92,-95],[-58,-139],[0,-186]],stone=[.39,.42,.34],trim=[.49,.50,.40],bark=[.25,.19,.13],leaf=[.15,.29,.17],moss=[.23,.33,.16],gold=[.80,.65,.33];
+const CH=32,cache=new Map(),trees=new Map();
+function landmarkDist(x,z){return Math.min(...sites.map(([a,b])=>Math.hypot(x-a,z-b)))}
+function chunk(ix,iz){let key=ix+','+iz;if(cache.has(key)){let v=cache.get(key);cache.delete(key);cache.set(key,v);return v}seed=(Math.imul(ix+1000,73856093)^Math.imul(iz+1000,19349663))>>>0;let b=new Builder(),x0=ix*CH,z0=iz*CH,treeList=[];
+ for(let x=x0;x<x0+CH;x+=2)for(let z=z0;z<z0+CH;z+=2){let p=(a,c)=>[a,H(a,c),c],a=p(x,z),c=p(x+2,z),d=p(x+2,z+2),e=p(x,z+2),f=noise(x*.07,z*.07),co=[.20+f*.08,.28+f*.08,.14+f*.06];b.tri(a,e,c,co);b.tri(c,e,d,co);if(river(x+1,z+1)<5){let water=(a,c)=>[a,H(a,c)+.8,c];b.quad(water(x,z),water(x,z+2),water(x+2,z+2),water(x+2,z),[.22,.40,.35],3)}}
+ for(let i=0;i<24;i++){let x=x0+rnd()*CH,z=z0+rnd()*CH;if(landmarkDist(x,z)<15||river(x,z)<8||Math.hypot(x,z-166)<9)continue;let y=H(x,z),s=.7+rnd()*.7,ht=(8+rnd()*7)*s;treeList.push([x,z]);
+ // ground shadow follows terrain
+ let center=[x,H(x,z)+.05,z];for(let j=0;j<8;j++){let p=t=>{let X=x+Math.cos(t)*2.8*s,Z=z+Math.sin(t)*2.1*s;return [X,H(X,Z)+.045,Z]};b.tri(center,p((j+1)*.7854),p(j*.7854),[.13,.20,.10])}
+ b.tube([x,y-.25,z],[x+.3*s,y+ht*.76,z],.36*s,.12*s,bark);
+ for(let j=0;j<3;j++){let a=j*2.094+rnd()*.5,xx=x+Math.cos(a)*1.5*s,zz=z+Math.sin(a)*1.5*s;b.tube([x,y+ht*.44,z],[xx,y+ht*.73,zz],.13*s,.045*s,bark,0,5)}
+ for(let j=0;j<4;j++){let a=j*2.1,xx=x+Math.cos(a)*1.25*s,zz=z+Math.sin(a)*1.25*s;b.blob(xx,y+ht*(.70+j*.075),zz,(2.1-j*.21)*s,(2.0-j*.16)*s,(2.1-j*.21)*s,tint(leaf,.8+rnd()*.38),2,6,3)}
+ }
+ for(let i=0;i<33;i++){let x=x0+rnd()*CH,z=z0+rnd()*CH,y=H(x,z);if(river(x,z)<5)continue;let s=.18+rnd()*.65;if(rnd()<.23)b.blob(x,y+.12,z,s,s*.6,s*.8,stone,0,5,3);else{for(let j=0;j<3;j++){let a=j*2.1,dx=Math.cos(a)*s*.35,dz=Math.sin(a)*s*.35;b.tri([x-dz*.25,y,z+dx*.25],[x+dx,y+s,z+dz],[x+dz*.25,y,z-dx*.25],tint(moss,.8+rnd()*.45),2)}}}
+ trees.set(key,treeList);let out=upload(b);cache.set(key,out);while(cache.size>115){let old=cache.keys().next().value;gl.deleteBuffer(cache.get(old).buf);cache.delete(old);trees.delete(old)}return out}
+let landmarks=[];
+function makeLandmarks(){for(let i=0;i<sites.length;i++){let [x,z]=sites[i],y=H(x,z),b=new Builder(),big=i===5,scale=big?2.2:1;
+ for(let j=0;j<3;j++)b.box(x,y+.12+j*.30,z,(8-j)*scale,.38,(8-j)*scale,tint(stone,.85+j*.08));
+ if(big){for(let j=0;j<11;j++)b.box(x,y-.05+j*.15,z+12-j*.55,7,.23,1.1,trim)}
+ for(let dx of [-2.5,2.5])for(let dz of [-2.5,2.5]){let X=x+dx*scale,Z=z+dz*scale,ht=big?7:2.4+rnd()*1.4;b.box(X,y+1.1,Z,1.1*scale,.45,1.1*scale,trim);b.box(X,y+1.3+ht/2,Z,.7*scale,ht,.7*scale,stone);b.box(X,y+1.3+ht,Z,1.2*scale,.45,1.2*scale,trim);b.blob(X,y+1.6,Z,.65*scale,.25,.65*scale,moss,2,5,2)}
+ if(big){b.box(x,y+9,z,13,.9,12,stone);b.box(x,y+9.6,z,13,.2,12,moss);b.box(x,y+10.2,z,9,1,8,stone)}
+ b.box(x,y+1.25,z,1.5,.65,1.5,trim);landmarks.push(upload(b))}
+}
+makeLandmarks();
+const names=['Western Watch','River Court','Moss Archive','Eastern Gate','Last Sanctuary','Heart Temple'];
+const notes=['The second inscription lies across the river, to the northeast.','The archive stands southwest of the river court.','The eastern gate lies far to the southeast.','The sanctuary lies southwest, beyond the river bend.','The Heart rests in the temple at the southern end of the valley.','The Heart of the Valley is yours. Expedition complete.'];
+let health=100,hit=0,grace=0,combat=0,muted=false,mapZoom=1,pin=null,mapMode=false,miniTick=0;
+let px=0,pz=166,yaw=0,pitch=.12,stam=100,rations=2,stage=0,active=false,menu=false,keys={},punch=0,walk=0,last=0,elapsed=0,notice=0,done=false;
+
+let audio=null,master=null,nextBird=0,nextStep=0,nextGrowl=0,nextHeart=0;
+function initAudio(){try{if(audio){audio.resume();return}audio=new (window.AudioContext||window.webkitAudioContext)();master=audio.createGain();master.gain.value=muted?0:.55;master.connect(audio.destination);let len=audio.sampleRate*3,buf=audio.createBuffer(1,len,audio.sampleRate),d=buf.getChannelData(0),v=0;for(let i=0;i<len;i++){v=(v+.018*(Math.random()*2-1))/1.018;d[i]=v*3}let src=audio.createBufferSource(),f=audio.createBiquadFilter(),g=audio.createGain();src.buffer=buf;src.loop=true;f.type='lowpass';f.frequency.value=650;g.gain.value=.16;src.connect(f);f.connect(g);g.connect(master);src.start();audio.resume()}catch(e){}}
+function soundGain(){if(master)master.gain.setTargetAtTime(muted?0:.55,audio.currentTime,.08)}
+function tone(freq,end,dur,vol,type='sine'){if(!audio||muted)return;let t=audio.currentTime,o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.setValueAtTime(freq,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,end),t+dur);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,vol),t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+.02)}
+function rustle(vol=.1,dur=.16,frequency=500){if(!audio||muted)return;let n=Math.floor(audio.sampleRate*dur),buf=audio.createBuffer(1,n,audio.sampleRate),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);let src=audio.createBufferSource(),f=audio.createBiquadFilter(),g=audio.createGain();src.buffer=buf;f.type='lowpass';f.frequency.value=frequency;g.gain.value=vol;src.connect(f);f.connect(g);g.connect(master);src.start()}
+function audioTick(t,moving,run){if(!audio)return;if(currentDay>.35&&t>nextBird){tone(1700,2350,.14,.022);tone(2300,1650,.19,.016);nextBird=t+3+Math.random()*6}if(moving&&t>nextStep){rustle(.17,.13,550);tone(92,45,.09,.08);nextStep=t+(run?.29:.47)}if(combat>0&&t>nextHeart){tone(74,45,.14,.24);tone(62,42,.21,.14);nextHeart=t+.54}}
+
+const species={
+ deer:{en:'Deer',hi:'हिरण',speed:5.1,range:0,damage:0,color:'#d6be87'},
+ wolf:{en:'Wolf',hi:'भेड़िया',speed:3.8,range:17,damage:14,color:'#aab7c1'},
+ boar:{en:'Wild boar',hi:'जंगली सूअर',speed:4.2,range:11,damage:20,color:'#b69a7d'},
+ bear:{en:'Forest bear',hi:'भालू',speed:3.1,range:13,damage:25,color:'#947d69'},
+ tiger:{en:'Tiger',hi:'बाघ',speed:4.5,range:15,damage:22,color:'#e4a456'}
+};
+let fauna=[];function addAnimal(kind,x,z,phase,region=-1){fauna.push({kind,x,z,hx:x,hz:z,angle:phase,phase,region,cool:0,alert:0})}
+const regionKinds=['deer','wolf','boar','bear','tiger','deer'],regionCounts=[3,3,2,1,2,2];
+for(let i=0;i<sites.length;i++){let [x,z]=sites[i];for(let j=0;j<regionCounts[i];j++){let a=i*1.7+j*2.15,r=17+j*2;addAnimal(regionKinds[i],x+Math.cos(a)*r,z+Math.sin(a)*r,a,i)}}
+const kinds=Object.keys(species);
+for(let i=0;i<22;i++){let x=(hash(i+20,7)-.5)*360,z=(hash(i+10,81)-.5)*360;if(Math.hypot(x,z-166)<35||landmarkDist(x,z)<30)continue;addAnimal(kinds[Math.floor(hash(i+8,33)*kinds.length)],x,z,i*2.3)}
+function animalInfo(a){return species[a.kind]||species.deer}
+
+
+function moveAnimal(a,dx,dz,speed,dt,allowExit=false){let d=Math.hypot(dx,dz);if(d<.03)return;let x=a.x+dx/d*speed*dt,z=a.z+dz/d*speed*dt;
+ if(!blocked(x,a.z)&&(allowExit||!safeAt(x,a.z)))a.x=x;if(!blocked(a.x,z)&&(allowExit||!safeAt(a.x,z)))a.z=z;a.angle=Math.atan2(dx,-dz)}
+function faunaTick(dt,t){let nearest=Infinity,zone=safeAt(px,pz);
+ for(let a of fauna){let sp=animalInfo(a),dx=px-a.x,dz=pz-a.z,d=Math.hypot(dx,dz);if(sp.damage>0)nearest=Math.min(nearest,d);a.cool=Math.max(0,a.cool-dt);a.alert=Math.max(0,a.alert-dt);
+ let refuge=safeAt(a.x,a.z),flee=refuge||(deterrentTime>0&&d<28)||(zone&&d<25)||(a.kind==='deer'&&d<15);
+ if(flee){let fx=a.x-(refuge?refuge[0]:px),fz=a.z-(refuge?refuge[1]:pz);if(Math.hypot(fx,fz)<.1)fx=1;moveAnimal(a,fx,fz,a.kind==='deer'?5.1:4.4,dt,!!refuge);a.alert=2;continue}
+ if(sp.damage>0&&d<sp.range*(1+(1-currentDay)*.18)&&grace<=0&&!done){a.alert=3;
+ let reach=a.kind==='bear'?2.15:1.7;if(d>reach){let tx=px,tz=pz,speed=sp.speed;
+ if(a.kind==='wolf'&&d>5){tx+=Math.cos(a.phase)*2;tz+=Math.sin(a.phase)*2}
+ if(a.kind==='tiger'&&d>7)speed=2.5;
+ moveAnimal(a,tx-a.x,tz-a.z,speed,dt)}
+ if(d<reach+.15&&a.cool<=0){a.cool=a.kind==='bear'?1.7:1.25;if(shieldTime>0){hit=.25;tone(520,380,.12,.06);continue}
+ health=Math.max(0,health-sp.damage);hit=1;combat=7;grace=.55;rustle(.46,.22,900);tone(130,38,.24,.26,'triangle');if(health<=0){downed=true;save();openMenu('dead');return}}}
+ else{let tx=a.hx+Math.sin(t*.17+a.phase)*3,tz=a.hz+Math.cos(t*.14+a.phase)*3;moveAnimal(a,tx-a.x,tz-a.z,a.kind==='deer'?.85:.65,dt)}
+ }
+ hit=Math.max(0,hit-dt*2.4);grace=Math.max(0,grace-dt);combat=Math.max(0,combat-dt);
+ if(nearest<22&&t>nextGrowl){let closest=fauna.filter(a=>animalInfo(a).damage>0).sort((a,b)=>Math.hypot(a.x-px,a.z-pz)-Math.hypot(b.x-px,b.z-pz))[0];let f=closest?.kind==='bear'?78:closest?.kind==='tiger'?100:closest?.kind==='wolf'?220:140;tone(f,f*.62,.48,.10,'triangle');rustle(.08,.28,230);nextGrowl=t+2.5+Math.random()*3}}
+
+
+function drawFauna(t){let b=new Builder();
+ for(let a of fauna){if(Math.hypot(a.x-px,a.z-pz)>60)continue;
+ let y=H(a.x,a.z),C=Math.cos(a.angle),S=Math.sin(a.angle),p=(x,Y,z)=>[a.x+C*x-S*z,y+Y,a.z+S*x+C*z];
+ function ell(x,Y,z,rx,ry,rz,col,n=7,rings=4){let pts=[],ns=[];
+ for(let j=0;j<=rings;j++){pts[j]=[];ns[j]=[];let ph=Math.PI*j/rings;for(let i=0;i<n;i++){let th=i*Math.PI*2/n,dx=Math.sin(ph)*Math.cos(th),dy=Math.cos(ph),dz=Math.sin(ph)*Math.sin(th);pts[j][i]=p(x+dx*rx,Y+dy*ry,z+dz*rz);let nn=norm([dx/rx,dy/ry,dz/rz]);ns[j][i]=[C*nn[0]-S*nn[2],nn[1],S*nn[0]+C*nn[2]]}}
+ for(let j=0;j<rings;j++)for(let i=0;i<n;i++){let k=(i+1)%n;b.tri(pts[j][i],pts[j+1][i],pts[j+1][k],col,0,[ns[j][i],ns[j+1][i],ns[j+1][k]]);b.tri(pts[j][i],pts[j+1][k],pts[j][k],col,0,[ns[j][i],ns[j+1][k],ns[j][k]])}}
+ const tube=(v,w,r,s,col,n=6)=>b.tube(p(...v),p(...w),r,s,col,0,n);
+ let step=Math.sin(t*(a.alert>0?10:4)+a.phase),dark=[.13,.11,.085],eye=[.49,.32,.13];
+ function legs(hipY,spread,reach,rad,col,feet){for(let side of [-1,1])for(let front of [-1,1]){let x=side*spread,z=front*reach,st=side*front*step*.18;tube([x,hipY,z],[x,hipY*.48,z+st*.5],rad,rad*.72,col);tube([x,hipY*.48,z+st*.5],[x,.12,z+st],rad*.72,rad*.58,col);ell(x,.105,z+st,rad*.85,.105,rad*1.35,feet,5,3)}}
+ if(a.kind==='deer'){let coat=[.52,.33,.16],cream=[.71,.56,.34];ell(0,1.08,.08,.34,.46,.78,coat);ell(0,1.1,-.47,.31,.4,.4,coat);tube([0,1.16,-.48],[0,1.72,-.68],.21,.15,coat);ell(0,1.73,-.76,.21,.23,.34,coat);ell(0,1.66,-1.0,.14,.13,.2,cream);ell(0,1.21,.78,.13,.17,.19,cream);legs(.98,.22,.46,.085,coat,dark);
+ for(let s of [-1,1]){ell(s*.25,1.85,-.65,.18,.10,.10,coat);ell(s*.18,1.77,-.9,.045,.045,.045,eye,5,3);
+ if(a.phase%2<1.45){tube([s*.11,1.9,-.67],[s*.25,2.34,-.54],.054,.035,cream);tube([s*.25,2.34,-.54],[s*.34,2.53,-.38],.035,.012,cream);tube([s*.21,2.2,-.58],[s*.42,2.38,-.65],.03,.01,cream)}}}
+ else if(a.kind==='wolf'){let fur=[.42,.44,.41],light=[.60,.59,.51];ell(0,.81,.10,.37,.42,.79,fur);ell(0,.91,-.46,.36,.41,.39,fur);ell(0,1.04,-.74,.28,.29,.32,fur);ell(0,.99,-1.01,.18,.15,.26,light);ell(0,1.0,-1.2,.13,.10,.12,dark);legs(.72,.24,.46,.11,fur,dark);tube([0,.84,.69],[0,.54,1.22],.18,.08,fur);ell(0,.57,1.16,.15,.19,.23,fur);
+ for(let s of [-1,1]){tube([s*.17,1.23,-.69],[s*.22,1.56,-.65],.13,.018,fur,5);ell(s*.23,1.12,-.93,.045,.045,.045,eye,5,3)}}
+ else if(a.kind==='boar'){let fur=[.25,.19,.13],ridge=[.15,.12,.09],nose=[.38,.27,.20];ell(0,.68,.12,.48,.46,.8,fur);ell(0,.79,-.48,.37,.38,.4,fur);ell(0,.68,-.85,.27,.21,.33,nose);ell(0,1.04,.08,.19,.23,.56,ridge);legs(.59,.27,.45,.12,fur,dark);tube([0,.76,.82],[.13,.89,1.04],.05,.03,fur);
+ for(let s of [-1,1]){tube([s*.21,1.03,-.52],[s*.26,1.26,-.50],.13,.02,fur,5);ell(s*.26,.85,-.75,.045,.045,.045,eye,5,3)}}
+ else if(a.kind==='bear'){let fur=[.21,.16,.11],muzzle=[.38,.29,.19];ell(0,.98,.13,.65,.71,.91,fur);ell(0,1.22,-.46,.57,.58,.53,fur);ell(0,1.38,-.83,.43,.40,.42,fur);ell(0,1.22,-1.12,.28,.24,.31,muzzle);ell(0,1.27,-1.36,.18,.13,.13,dark);legs(.81,.43,.50,.19,fur,dark);ell(0,1.0,.97,.16,.17,.18,fur);
+ for(let s of [-1,1]){ell(s*.31,1.72,-.79,.17,.19,.13,fur);ell(s*.32,1.47,-1.06,.05,.05,.05,eye,5,3)}}
+ else {let fur=[.77,.39,.10],cream=[.79,.65,.43],stripe=[.18,.14,.09];ell(0,.88,.10,.43,.47,.84,fur);ell(0,.98,-.48,.43,.45,.41,fur);ell(0,1.13,-.77,.32,.32,.36,fur);ell(0,1.02,-1.0,.24,.19,.24,cream);legs(.77,.29,.48,.13,fur,cream);tube([0,.90,.77],[0,.70,1.36],.115,.075,fur);ell(0,.73,1.32,.09,.10,.15,stripe);
+ for(let s of [-1,1]){ell(s*.22,1.40,-.71,.13,.16,.12,stripe);ell(s*.26,1.17,-.97,.045,.045,.045,eye,5,3);
+ for(let j=0;j<5;j++){let z=-.35+j*.23;tube([s*.12,1.31,z],[s*.40,1.01,z+.10],.047,.035,stripe,5);tube([s*.40,1.01,z+.10],[s*.40,.77,z+.16],.035,.012,stripe,5)}}}
+ }
+ if(b.v.length)draw(upload(b,dynamic))}
+
+let downed=false,medkits=0,collected=new Set(),dragLook=false,dragX=0,dragY=0;
+const medSites=[];
+function addMed(x,z){let id=medSites.length;medSites.push({id,x,z})}
+addMed(5,158);addMed(-9,145);
+for(let x=-190;x<=190;x+=32)for(let z=-190;z<=190;z+=32){let X=x+(hash(x+17,z)-.5)*14,Z=z+(hash(x,z+31)-.5)*14;if(river(X,Z)>8&&landmarkDist(X,Z)>7)addMed(X,Z)}
+for(let [x,z] of sites){addMed(x+7,z+7)}
+function nearMed(){return medSites.find(m=>!collected.has(m.id)&&Math.hypot(m.x-px,m.z-pz)<2.8)}
+function useMed(){if(downed)return;if(medkits<1){say('मेडिकिट नहीं है। जंगल में सफेद बक्से खोजें।');return}if(health>=100){say('Health is full.');return}medkits--;health=Math.min(100,health+40);tone(430,570,.24,.08);say('मेडिकिट इस्तेमाल हुई · Health +40');speakPair(lines.heal,true);save()}
+function takeMed(){let m=nearMed();if(!m)return false;collected.add(m.id);medkits++;tone(520,740,.2,.08);say('मेडिकिट मिली · H से इस्तेमाल करें');speakPair(lines.med,true);save();return true}
+function drawMeds(){let b=new Builder();for(let m of medSites){if(collected.has(m.id)||Math.hypot(m.x-px,m.z-pz)>48)continue;let y=H(m.x,m.z);b.box(m.x,y+.28,m.z,.85,.52,.62,[.83,.82,.70]);b.box(m.x,y+.55,m.z,.90,.08,.66,[.69,.70,.60]);b.box(m.x,y+.605,m.z,.15,.025,.46,[.70,.16,.10]);b.box(m.x,y+.61,m.z,.46,.025,.15,[.70,.16,.10])}if(b.v.length)draw(upload(b,dynamic))}
+const sacred=[{"title":"Ganesha / भगवान गणेश","en":"Ganesha is honored as a deity of wisdom and beginnings. Devotees often invoke him to remove obstacles. He is commonly depicted with an elephant head, and his vehicle is the mouse.","hi":"गणेश बुद्धि और शुभारंभ के देवता माने जाते हैं। भक्त विघ्न दूर करने के लिए उनकी पूजा करते हैं। उन्हें हाथी के मुख के साथ दर्शाया जाता है और उनका वाहन मूषक है।"},{"title":"Shiva / भगवान शिव","en":"Shiva is also known as Mahadeva. He is associated with meditation, yoga and transformation. The linga is a central form of his worship. As Nataraja, his dance expresses the movement of the cosmos.","hi":"शिव को महादेव भी कहा जाता है। वे ध्यान, योग और परिवर्तन से जुड़े हैं। शिवलिंग उनकी उपासना का एक प्रमुख स्वरूप है। नटराज के रूप में उनका नृत्य सृष्टि की गतिशीलता का प्रतीक है।"},{"title":"Vishnu / भगवान विष्णु","en":"Vishnu is worshipped as the preserver of the world. In Vaishnava traditions, Rama and Krishna are among his celebrated avatars. His reclining form upon Shesha is also well known.","hi":"विष्णु को जगत के पालनकर्ता के रूप में पूजा जाता है। वैष्णव परंपराओं में राम और कृष्ण उनके प्रमुख अवतार माने जाते हैं। शेषनाग पर शयन करता उनका स्वरूप भी प्रसिद्ध है।"},{"title":"Brahma / भगवान ब्रह्मा","en":"Brahma is associated with the creation of the universe. He is traditionally shown with four faces looking toward the four directions. The lotus and the Vedas are associated with his creative knowledge.","hi":"ब्रह्मा को सृष्टि की रचना से जोड़ा जाता है। परंपरागत चित्रण में उनके चार मुख चार दिशाओं की ओर होते हैं। कमल और वेद उनके ज्ञान तथा सृजन से जुड़े प्रतीक हैं।"},{"title":"Mother Kali / माँ काली","en":"Kali is one form of the divine feminine, Shakti. Shakta traditions associate her with time, transformation and protection. Devotees also approach her fierce form with love, as a compassionate mother.","hi":"काली देवी शक्ति के अनेक रूपों में से एक हैं। शाक्त परंपराओं में उन्हें समय, परिवर्तन और संरक्षण से जोड़ा जाता है। उनके उग्र स्वरूप में भक्त मातृभाव और करुणा भी देखते हैं।"}];
+const hints=[["The next inscription lies northeast across the river.","अगला शिलालेख नदी के पार उत्तर-पूर्व में है।"],["The next inscription lies in the southwest archive.","अगला शिलालेख दक्षिण-पश्चिम के अभिलेखागार में है।"],["The next gate lies southeast.","अगला द्वार दक्षिण-पूर्व में है।"],["The sanctuary lies southwest.","अगला आश्रय दक्षिण-पश्चिम में है।"],["The final temple lies in the south of the valley.","अंतिम मंदिर घाटी के दक्षिण में है।"]];
+
+
+let lastThoughtStage=-1;
+let voiceEnabled=true,voiceLang='en',captionUntil=0,voiceNext=0,voiceBusy=false,voiceSeq=0,walkTalkAt=0,dangerTalkAt=0,damageTalkAt=0;
+const bi=(en,hi)=>en+' / '+hi;
+const lines={
+ start:['The forest is quiet. I should find the first inscription.','जंगल शांत है। मुझे पहला शिलालेख खोजना चाहिए।'],
+ walk:['I need to keep an eye on the path ahead.','मुझे आगे के रास्ते पर ध्यान रखना होगा।'],
+ river:['The river cuts across the valley. The next marker may lie beyond it.','नदी घाटी से होकर बहती है। अगला निशान उसके पार हो सकता है।'],
+ danger:['Something is moving nearby. I should keep my distance.','पास में कुछ हिल रहा है। मुझे दूरी बनाए रखनी चाहिए।'],
+ hurt:['I am hurt. I need to find a medkit.','मुझे चोट लगी है। मुझे मेडिकिट खोजनी होगी।'],
+ med:['A medkit. I will keep it for an emergency.','मेडिकिट मिली। इसे ज़रूरत के समय इस्तेमाल करूँगा।'],
+ heal:['That helped. I can continue.','अब कुछ राहत है। मैं आगे बढ़ सकता हूँ।'],
+ end:['The five inscriptions led me here. The expedition is complete.','पाँचों शिलालेख मुझे यहाँ तक लाए। अभियान पूरा हुआ।']
+};
+const thought=[
+ ['The first stone honors Ganesha, the remover of obstacles.','पहला शिलालेख विघ्नहर्ता गणेश का सम्मान करता है।'],
+ ['The inscription speaks of Shiva and meditation.','यह शिलालेख शिव और ध्यान की बात करता है।'],
+ ['Vishnu is honored as the preserver.','विष्णु को पालनकर्ता के रूप में पूजा जाता है।'],
+ ['The fourth stone speaks of Brahma and creation.','चौथा शिलालेख ब्रह्मा और सृष्टि की बात करता है।'],
+ ['The final inscription honors Mother Kali.','अंतिम शिलालेख माँ काली का सम्मान करता है।']
+];
+function stopVoice(){voiceSeq++;voiceBusy=false;if('speechSynthesis' in window)window.speechSynthesis.cancel()}
+function speakPair(pair,force=false){if(!pair)return;let now=performance.now();if(voiceBusy&&!force)return;if(force)stopVoice();$('captionEn').textContent=pair[0];$('captionHi').textContent=pair[1];$('caption').style.display='block';captionUntil=now+Math.max(5000,Math.min(20000,pair.join(' ').length*64));voiceNext=now+12000;
+ if(!voiceEnabled||!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window))return;
+ let seq=++voiceSeq,parts=voiceLang==='both'?[0,1]:[voiceLang==='hi'?1:0];voiceBusy=true;
+ function nextPart(){if(seq!==voiceSeq)return;if(!parts.length){voiceBusy=false;return}let i=parts.shift(),u=new SpeechSynthesisUtterance(pair[i]);u.lang=i?'hi-IN':'en-IN';let voices=window.speechSynthesis.getVoices();u.voice=voices.find(v=>v.lang.toLowerCase()===u.lang.toLowerCase())||voices.find(v=>v.lang.toLowerCase().startsWith(i?'hi':'en'))||null;u.rate=.93;u.onend=nextPart;u.onerror=()=>{if(seq===voiceSeq)voiceBusy=false};window.speechSynthesis.speak(u)}
+ try{nextPart()}catch(e){voiceBusy=false}}
+function voiceTick(t){let now=performance.now();if(captionUntil&&now>captionUntil){$('caption').style.display='none';captionUntil=0}if(!active||menu||downed)return;
+ let nearest=Infinity;for(let a of fauna)if(animalInfo(a).damage>0)nearest=Math.min(nearest,Math.hypot(a.x-px,a.z-pz));
+ if(combat>0&&now>damageTalkAt){speakPair(lines.hurt,true);damageTalkAt=now+18000;return}
+ if(nearest<13&&now>dangerTalkAt&&now>voiceNext){speakPair(lines.danger);dangerTalkAt=now+30000;return}
+ if((keys.w||keys.a||keys.s||keys.d)&&now>walkTalkAt&&now>voiceNext&&!voiceBusy){let pair=stage>0&&stage<=5&&lastThoughtStage!==stage?thought[stage-1]:river(px,pz)<18?lines.river:lines.walk;if(stage>0&&stage<=5)lastThoughtStage=stage;speakPair(pair);walkTalkAt=now+32000+Math.random()*16000}}
+function voiceControls(){ $('voiceStatus').textContent=bi(voiceEnabled?'Voice on':'Voice off',voiceEnabled?'आवाज़ चालू':'आवाज़ बंद')+' · '+(voiceLang==='both'?bi('Both','दोनों'):voiceLang==='hi'?bi('Hindi','हिंदी'):bi('English','अंग्रेज़ी'))}
+
+const translations={
+ 'मेडिकिट नहीं है। जंगल में सफेद बक्से खोजें।':'No medkits. Look for pale cases in the forest.',
+ 'Health is full.':'स्वास्थ्य पूरा है।',
+ 'मेडिकिट इस्तेमाल हुई · Health +40':'Medkit used · Health +40',
+ 'मेडिकिट मिली · H से इस्तेमाल करें':'Medkit collected · Press H to use',
+ 'पास के शिलालेख तक जाएँ।':'Move closer to the inscription.',
+ 'Follow the bearing to the first watch.':'पहले प्रहरी स्थल की दिशा में जाएँ।',
+ 'माउस खींचकर कैमरा घुमाएँ।':'Drag the mouse to look.',
+ 'पास में कोई शिलालेख या मेडिकिट नहीं है।':'No inscription or medkit nearby.',
+ 'Sound muted':'ध्वनि बंद','Sound enabled':'ध्वनि चालू',
+ 'Field supply used. Stamina restored.':'सामग्री इस्तेमाल हुई। ऊर्जा बहाल हुई।'
+};
+
+let shieldTime=0,shieldCD=0,deterrentTime=0,deterrentCD=0,emergencyTime=0,emergencyCD=0,pulseTime=0;
+const safeCenters=[[0,166],...sites],safeRadius=11;
+function safeAt(x,z){return safeCenters.find(([a,b])=>Math.hypot(x-a,z-b)<safeRadius)}
+function threatDistance(){let d=Infinity;for(let a of fauna)if(animalInfo(a).damage>0)d=Math.min(d,Math.hypot(a.x-px,a.z-pz));return d}
+function safetySay(en,hi){say(bi(en,hi))}
+function activateShield(){if(shieldCD>0){safetySay('Shield recharging','शील्ड रिचार्ज हो रही है');return}shieldTime=8;shieldCD=35;tone(330,660,.35,.12);safetySay('Shield active · 8 seconds','शील्ड सक्रिय · 8 सेकंड');speakPair(['The shield is active. I can move to safety.','शील्ड सक्रिय है। मैं सुरक्षित जगह जा सकता हूँ।'],true)}
+function activateDeterrent(){if(deterrentCD>0){safetySay('Deterrent recharging','दूर रखने वाला साउंड रिचार्ज हो रहा है');return}deterrentTime=8;deterrentCD=24;pulseTime=1.5;tone(420,210,.38,.16,'triangle');rustle(.09,.25,1100);safetySay('Deterrent pulse · animals retreat','साउंड पल्स · जानवर पीछे हटेंगे');speakPair(['The pulse should give me room to move.','इस साउंड से जानवर दूर हटेंगे। मैं आगे बढ़ सकता हूँ।'],true);}
+function safetyTick(dt,shift){shieldTime=Math.max(0,shieldTime-dt);shieldCD=Math.max(0,shieldCD-dt);deterrentTime=Math.max(0,deterrentTime-dt);deterrentCD=Math.max(0,deterrentCD-dt);emergencyTime=Math.max(0,emergencyTime-dt);emergencyCD=Math.max(0,emergencyCD-dt);pulseTime=Math.max(0,pulseTime-dt);
+ if(shift&&(keys.w||keys.a||keys.s||keys.d)&&threatDistance()<16&&emergencyCD<=0&&!safeAt(px,pz)){emergencyTime=4;emergencyCD=28;tone(210,360,.18,.07);safetySay('Emergency sprint · 4 seconds','इमरजेंसी स्प्रिंट · 4 सेकंड')}}
+function drawSafety(t){let b=new Builder(),blue=[.34,.76,.85],amber=[.65,.72,.42];
+ function ring(x,z,r,col,k=0){for(let i=0;i<64;i++){if(i%4===3)continue;let a=i*Math.PI/32,c=(i+.7)*Math.PI/32;let p=(v,R)=>{let X=x+Math.cos(v)*R,Z=z+Math.sin(v)*R;return [X,H(X,Z)+.12,Z]};b.quad(p(a,r-.075),p(c,r-.075),p(c,r+.075),p(a,r+.075),col,k)}}
+ for(let [x,z] of safeCenters){if(Math.hypot(x-px,z-pz)>55)continue;ring(x,z,safeRadius,amber);for(let j=0;j<4;j++){let a=j*Math.PI/2,X=x+Math.cos(a)*safeRadius,Z=z+Math.sin(a)*safeRadius,Y=H(X,Z);b.box(X,Y+.28,Z,.16,.55,.16,amber,4)}}
+ if(shieldTime>0){let Y=H(px,pz)+1.1;for(let axis=0;axis<3;axis++)for(let i=0;i<32;i++){let p=n=>{let a=n*Math.PI/16,c=Math.cos(a)*1.45,s=Math.sin(a)*1.45;return axis===0?[px+c,Y,pz+s]:axis===1?[px+c,Y+s,pz]:[px,Y+c,pz+s]};b.tube(p(i),p(i+1),.018,.018,blue,4,4)}}
+ if(pulseTime>0)ring(px,pz,Math.max(1,(1.5-pulseTime)*15),blue,4);
+ if(b.v.length)draw(upload(b,dynamic))}
+
+let currentDay=1,nextNightSound=0;
+
+let worldTime=.36,warmth=100,nightWarn=false,coldNotice=0;
+const clamp01=x=>Math.max(0,Math.min(1,x)),smooth=(a,b,x)=>{let q=clamp01((x-a)/(b-a));return q*q*(3-2*q)},mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+function skyState(v){let phase=((v%1)+1)%1,ang=phase*Math.PI*2,elev=-Math.cos(ang),day=smooth(-.18,.30,elev),dawn=(1-smooth(.04,.48,Math.abs(elev)))*.7;
+ let top=mix([.055,.08,.17],[.34,.56,.70],day),horizon=mix([.16,.22,.32],[.69,.76,.66],day);horizon=mix(horizon,[.83,.55,.34],dawn);
+ let sun=norm([Math.sin(ang),elev,-.35]),moon=norm([-Math.sin(ang),-elev,-.35]);return {phase,elev,day,top,horizon,sun,moon,light:day>.16?sun:moon}}
+function cssCol(c){return 'rgb('+c.map(v=>Math.round(clamp01(v)*255)).join(',')+')'}
+const skyCanvas=$('sky'),skyCtx=skyCanvas.getContext('2d');let stars=[];
+for(let i=0;i<1100;i++){let a=hash(i+23,51)*Math.PI*2,y=hash(i+71,89)*.98+.015,r=Math.sqrt(1-y*y);stars.push({v:[Math.cos(a)*r,y,Math.sin(a)*r],size:.45+hash(i,123)*1.25,phase:hash(i,37)*6.28})}
+function renderSky(state,eye,target,t){let w=innerWidth,h=innerHeight,d=Math.min(devicePixelRatio,1.35);if(skyCanvas.width!==Math.round(w*d)||skyCanvas.height!==Math.round(h*d)){skyCanvas.width=Math.round(w*d);skyCanvas.height=Math.round(h*d)}
+ let c=skyCtx;c.setTransform(d,0,0,d,0,0);let grad=c.createLinearGradient(0,0,0,h);grad.addColorStop(0,cssCol(state.top));grad.addColorStop(.65,cssCol(state.horizon));grad.addColorStop(1,cssCol(state.horizon));c.fillStyle=grad;c.fillRect(0,0,w,h);
+ let back=norm(sub(eye,target)),right=norm(cross([0,1,0],back)),up=cross(back,right),tan=Math.tan(.52),aspect=w/h;
+ function project(v){let f=-dot(v,back);if(f<=.04)return null;let X=(dot(v,right)/f/(tan*aspect)*.5+.5)*w,Y=(.5-dot(v,up)/f/tan*.5)*h;return [X,Y]}
+ let night=1-smooth(.04,.48,state.day);
+ if(night>0){for(let s of stars){let rot=state.phase*Math.PI*2,sv=[s.v[0]*Math.cos(rot)-s.v[2]*Math.sin(rot),s.v[1],s.v[0]*Math.sin(rot)+s.v[2]*Math.cos(rot)],p=project(sv);if(!p||p[0]<-4||p[0]>w+4||p[1]<-4||p[1]>h*.8)continue;let alpha=night*(.58+.30*Math.sin(t*.9+s.phase))*smooth(.01,.16,s.v[1]);c.fillStyle='rgba(222,235,255,'+alpha+')';c.beginPath();c.arc(p[0],p[1],s.size,0,6.283);c.fill()}}
+ function orb(v,r,moon,opacity){if(opacity<.01)return;let p=project(v);if(!p)return;let [x,y]=p;if(x<-r*5||x>w+r*5||y<-r*5||y>h+r*5)return;
+ c.save();c.globalAlpha=opacity;let glow=c.createRadialGradient(x,y,r*.45,x,y,r*5);glow.addColorStop(0,moon?'rgba(197,215,255,.36)':'rgba(255,224,157,.65)');glow.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=glow;c.beginPath();c.arc(x,y,r*5,0,6.283);c.fill();
+ c.fillStyle=moon?'#dce8fa':'#ffe4a4';c.beginPath();c.arc(x,y,r,0,6.283);c.fill();if(moon){c.save();c.clip();c.fillStyle='#a5b6d2';for(let i=0;i<13;i++){let a=hash(i,39)*6.28,rr=hash(i,75)*r*.88;c.beginPath();c.arc(x+Math.cos(a)*rr,y+Math.sin(a)*rr,r*(.04+hash(i,17)*.13),0,6.283);c.fill()}c.restore()}c.restore()}
+ if(state.elev>-.05)orb(state.sun,Math.max(13,h*.033),false,smooth(-.05,.18,state.elev));
+ if(state.elev<.05)orb(state.moon,Math.max(12,h*.030),true,1-smooth(-.18,.05,state.elev));
+ // Thin, drifting high clouds.
+ c.save();c.globalAlpha=.07+state.day*.055;for(let i=0;i<7;i++){let x=((hash(i,400)*w+t*(1+i*.3))%(w+300))-150,y=h*(.07+hash(i,401)*.28);let g=c.createRadialGradient(x,y,1,x,y,110);g.addColorStop(0,cssCol(mix(state.horizon,[.83,.86,.91],.65)));g.addColorStop(1,'rgba(200,210,220,0)');c.save();c.translate(x,y);c.scale(1,.12);c.translate(-x,-y);c.fillStyle=g;c.fillRect(x-110,y-110,220,220);c.restore()}c.restore()
+}
+function nightAudio(t,state){if(!audio||muted||state.day>.18||t<nextNightSound)return;tone(2650,2850,.075,.012);tone(2800,2550,.095,.011);nextNightSound=t+1.4+Math.random()*2.8}
+function clockText(v){let hours=((v%1)+1)%1*24,hh=Math.floor(hours),mm=Math.floor((hours-hh)*60);return String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0')}
+function restAtShelter(){if(!safeAt(px,pz)){say(bi('Rest inside a safe zone','सुरक्षित क्षेत्र में आराम करें'));return}worldTime+=4/24;warmth=Math.min(100,warmth+45);stam=100;nightWarn=false;tone(350,500,.3,.08);say(bi('Rested 4 hours','4 घंटे आराम किया'));save()}
+function survivalTick(dt,state){let sheltered=!!safeAt(px,pz),cold=1-smooth(.10,.45,state.day);
+ warmth=Math.max(0,Math.min(100,warmth+dt*(sheltered?2.5:cold>.55?-.40*cold:.55)));
+ if(cold>.65&&!nightWarn){nightWarn=true;speakPair(['Night is falling. I should stay warm or find shelter.','रात हो रही है। मुझे गर्म रहना चाहिए या आश्रय खोजना चाहिए।'],true)}if(cold<.25)nightWarn=false;
+ if(warmth<=0&&!sheltered){health=Math.max(0,health-dt*1.6);hit=Math.max(hit,.18);if(health<=0){downed=true;save();openMenu('dead')}}}
+function fireflies(t,state){let alpha=1-state.day;if(alpha<.15)return;let b=new Builder(),cell=5,ix=Math.floor(px/cell),iz=Math.floor(pz/cell);
+ for(let x=ix-5;x<=ix+5;x++)for(let z=iz-5;z<=iz+5;z++){let h=hash(x+113,z+91);if(h<.66)continue;let X=(x+hash(x,z))*cell+Math.sin(t*.65+h*20)*.65,Z=(z+hash(z,x))*cell+Math.cos(t*.54+h*30)*.65,Y=H(X,Z)+.8+hash(x+71,z)*2+Math.sin(t+h*9)*.3,r=(.025+.027*(.5+.5*Math.sin(t*2+h*20)))*alpha;if(r>.008)b.blob(X,Y,Z,r,r,r,[.82,.90,.36],4,5,2)}
+ if(b.v.length)draw(upload(b,dynamic))}
+
+function say(s){$('msg').textContent=translations[s]?bi(s,translations[s]):s;notice=4;$('msg').style.display='block'}
+function dist(i){return Math.hypot(px-sites[i][0],pz-sites[i][1])}
+function save(){try{localStorage.setItem('veilForestSacredSave',JSON.stringify({px,pz,yaw,pitch,stam,rations,stage,elapsed,done,health,medkits,collected:[...collected],worldTime,warmth}))}catch(e){}}
+try{let s=JSON.parse(localStorage.getItem('veilForestSacredSave'));if(s&&Array.isArray(sites)&&Number.isFinite(s.px)&&Number.isFinite(s.pz)&&s.stage>=0&&s.stage<=6){({px,pz,yaw,pitch,stam,rations,stage,elapsed,done}=s);health=Number.isFinite(s.health)?s.health:100;medkits=s.medkits||0;collected=new Set(s.collected||[]);downed=health<=0;worldTime=Number.isFinite(s.worldTime)?s.worldTime:.36+elapsed/720;warmth=Number.isFinite(s.warmth)?s.warmth:100;$('begin').textContent='Resume expedition / यात्रा जारी रखें'}}catch(e){}
+
+let menuType='';
+function examine(){if(stage>=6||dist(stage)>=5){say('पास के शिलालेख तक जाएँ।');return}
+ tone(420,680,.24,.11);if(stage<5){stage++;save();openMenu('inscription')}else{stage=6;done=true;save();openMenu('end')}}
+
+
+function openGuide(){menu=true;menuType='guide';keys={};dragLook=false;stopVoice();if(document.pointerLockElement)document.exitPointerLock();$('menu').style.display='grid';$('ml').textContent=bi('Field guide','वन्यजीव मार्गदर्शिका');$('mt').textContent=bi('Wildlife of the valley','घाटी के वन्यजीव');$('sealArt').style.display='none';
+ let entries=[['First inscription · Western Watch','पहला शिलालेख · पश्चिमी प्रहरी स्थल','deer','Deer graze and flee when approached.','हिरण चरते हैं और पास जाने पर भागते हैं।'],['Second inscription · River Court','दूसरा शिलालेख · नदी का आँगन','wolf','Wolves may approach in a group.','भेड़िए समूह में पास आ सकते हैं।'],['Third inscription · Moss Archive','तीसरा शिलालेख · काई का अभिलेखागार','boar','Boars defend a shorter area.','जंगली सूअर पास के क्षेत्र में आक्रामक हो सकते हैं।'],['Fourth inscription · Eastern Gate','चौथा शिलालेख · पूर्वी द्वार','bear','Bears approach slowly and hit harder.','भालू धीरे आते हैं और अधिक नुकसान पहुँचा सकते हैं।'],['Fifth inscription · Last Sanctuary','पाँचवाँ शिलालेख · अंतिम आश्रय','tiger','Tigers stalk before approaching.','बाघ पहले धीरे-धीरे पास आते हैं।'],['Final temple','अंतिम मंदिर','deer','Deer roam outside the safe zone.','हिरण सुरक्षित क्षेत्र के बाहर घूमते हैं।']];
+ $('mtxt').textContent=entries.map(([en,hi,k,d,h])=>bi(en,hi)+' · '+bi(species[k].en,species[k].hi)+String.fromCharCode(10)+bi(d,h)).join(String.fromCharCode(10,10));$('map').style.display='none';$('maptools').style.display='none';$('resume').textContent=bi('Resume','जारी रखें')}
+function wildlifeUpdate(){let a=null,d=26;for(let v of fauna){let n=Math.hypot(v.x-px,v.z-pz);if(n<d){a=v;d=n}}$('wildlifeHud').textContent=a?bi('Nearby','पास में')+' · '+bi(animalInfo(a).en,animalInfo(a).hi)+' · '+Math.round(d)+' m':'';
+}
+
+function openMenuBase(type){menu=true;menuType=type;keys={};dragLook=false;stopVoice();if(document.pointerLockElement)document.exitPointerLock();$('menu').style.display='grid';
+ $('ml').textContent=type==='inscription'?bi('Inscription','शिलालेख')+' · '+stage+' / 5':type==='end'?bi('Expedition complete','अभियान पूर्ण'):type==='dead'?bi('Expedition stopped','यात्रा रुकी'):type==='map'?bi('Survey map','सर्वेक्षण मानचित्र'):bi('Expedition record','यात्रा का विवरण');
+ $('sealArt').style.display=type==='end'?'grid':'none';
+ $('mt').textContent=type==='inscription'?sacred[stage-1].title:type==='end'?bi('Parashurama’s Bow','परशुराम का धनुष'):type==='dead'?bi('Health depleted','स्वास्थ्य समाप्त'):type==='map'?bi('Valley map','घाटी का नक्शा'):type==='bag'?bi('Backpack','बैकपैक'):bi('Paused','विराम');
+ let message=type==='inscription'?sacred[stage-1].en+'\n'+sacred[stage-1].hi+'\n\n'+hints[stage-1].join('\n'):type==='end'?bi('The five inscriptions are complete. The temple has revealed the symbolic memory of Parashurama’s bow. Your expedition is complete.','पाँचों शिलालेख पूरे हुए। मंदिर में परशुराम के धनुष की दिव्य स्मृति मिली। आपकी खोज समाप्त हुई।'):type==='dead'?bi('Restart at the beginning to continue. Your inscriptions will be retained.','जारी रखने के लिए फिर शुरू करें। पढ़े हुए शिलालेख सुरक्षित रहेंगे।'):type==='bag'?bi('Medkits','मेडिकिट')+' '+medkits+' · '+bi('Inscriptions','शिलालेख')+' '+Math.min(stage,5)+'/5 · '+bi('Field supplies','सामग्री')+' '+rations+(stage>0?' · '+sacred[Math.min(stage,5)-1].title:''):type==='map'?bi('Gold marks the objective, white marks your position, pale dots mark medkits, and colored dots mark nearby wildlife. Press G for the guide. Click to set a pin.','सुनहरा निशान लक्ष्य, सफेद आपकी स्थिति, हल्के बिंदु मेडिकिट और रंगीन बिंदु वन्यजीव दिखाते हैं। G से मार्गदर्शिका खोलें।'):bi('Your expedition progress is saved.','आपकी यात्रा की प्रगति सुरक्षित है।');
+ $('mtxt').textContent=message;$('map').style.display=type==='map'?'block':'none';$('maptools').style.display=type==='map'?'flex':'none';mapMode=type==='map';
+ $('resume').textContent=type==='dead'?bi('Restart','फिर शुरू करें'):type==='end'?bi('New expedition','नई यात्रा'):type==='inscription'?bi('Continue','आगे बढ़ें'):bi('Resume','जारी रखें');if(type==='map')paintMap();
+ if(type==='inscription'){let s=sacred[stage-1];speakPair([s.en,s.hi],true)}if(type==='end')speakPair(lines.end,true)}
+
+
+let restartRequested=false,recordIndex=0;
+function relicMesh(b,transform){let col=[.94,.73,.30],dark=[.56,.33,.10],gemCol=[.22,.90,.76],pt=t=>{let y=.78-1.56*t,x=-.14+.47*Math.sin(Math.PI*t);return transform(x,y,0)};
+ for(let i=0;i<20;i++){let r=.045+.025*Math.sin(Math.PI*(i+.5)/20);b.tube(pt(i/20),pt((i+1)/20),r,r,col,4,6)}
+ b.tube(pt(0),pt(1),.012,.012,col,4,5);let p=transform(.36,0,0);b.blob(...p,.075,.11,.075,gemCol,4,6,3);
+ for(let t of [0,1]){let p=pt(t);b.blob(...p,.065,.065,.065,dark,4,6,3)}}
+function worldRelic(b,x,y,z,t){let bob=Math.sin(t*1.7)*.035;relicMesh(b,(u,v,w)=>[x+u,y+v+bob,z+w])}
+function packRelic(b,p){let c=Math.cos(-.56),s=Math.sin(-.56);relicMesh(b,(u,v,w)=>p((u*c-v*s)*.48,1.35+(u*s+v*c)*.48,.47+w*.48))}
+function inventoryButton(icon,title,detail,action){let el=document.createElement('button');el.className='inventorySlot';let symbol=document.createElement('span');symbol.className='slotIcon';symbol.textContent=icon;let name=document.createElement('strong');name.textContent=title;let sub=document.createElement('small');sub.textContent=detail;el.append(symbol,name,sub);el.onclick=action;return el}
+function renderInventoryUI(type){let panel=$('inventoryPanel');panel.replaceChildren();panel.style.display='none';$('awardScene').style.display='none';$('newExpedition').style.display='none';
+ if(type==='bag'){panel.style.display='grid';panel.className='inventoryGrid';panel.append(
+ inventoryButton('✚',bi('Medical supplies','चिकित्सा सामग्री'),bi('Medkits','मेडिकिट')+' · '+medkits,()=>openMenu('medslot')),
+ inventoryButton('▤',bi('Inscriptions','शिलालेख'),Math.min(stage,5)+' / 5',()=>openMenu('collection')),
+ inventoryButton('✦',bi('Parashurama’s Bow','परशुराम का धनुष'),done?bi('Collected','प्राप्त'):bi('Locked','बंद'),()=>openMenu('trophy'))
+ );$('newExpedition').style.display='block'}
+ if(type==='medslot'){panel.style.display='block';panel.className='';let btn=document.createElement('button');btn.textContent=bi('Use a medkit','मेडिकिट इस्तेमाल करें');btn.disabled=medkits<1||health>=100;btn.onclick=()=>{useMed();openMenu('medslot')};panel.append(btn);
+ $('mt').textContent=bi('Medical supplies','चिकित्सा सामग्री');$('mtxt').textContent=bi('Medkits','मेडिकिट')+' '+medkits+' · '+bi('Health','स्वास्थ्य')+' '+Math.ceil(health)+'%'}
+ if(type==='collection'){panel.style.display='grid';panel.className='inventoryGrid';$('mt').textContent=bi('Inscription archive','शिलालेख संग्रह');$('mtxt').textContent=bi('Read the inscriptions you have discovered.','मिले हुए शिलालेख फिर पढ़ें।');
+ for(let i=0;i<Math.min(stage,5);i++)panel.append(inventoryButton('▤',sacred[i].title,bi('Read','पढ़ें'),()=>{recordIndex=i;openMenu('record')}))}
+ if(type==='record'){let s=sacred[recordIndex];$('mt').textContent=s.title;$('mtxt').textContent=s.en+String.fromCharCode(10)+s.hi;speakPair([s.en,s.hi],true)}
+ if(type==='trophy'){if(done){$('awardScene').style.display='block';$('mt').textContent=bi('Parashurama’s Bow','परशुराम का धनुष');$('mtxt').textContent=bi('Ceremonial reward collected at the final temple. It is displayed on your backpack.','अंतिम मंदिर में प्राप्त सम्मान चिह्न। यह आपके बैकपैक पर दिखाई देता है।')}else{$('mt').textContent=bi('Reward locked','पुरस्कार बंद है');$('mtxt').textContent=bi('Read all five inscriptions and visit the final temple to reveal this reward.','पाँचों शिलालेख पढ़कर अंतिम मंदिर में जाएँ।')}}
+ if(type==='end'){$('awardScene').style.display='block';$('newExpedition').style.display='block';$('resume').textContent=bi('Continue exploring','खोज जारी रखें')}
+ if(['medslot','collection','record','trophy'].includes(type))$('resume').textContent=bi('Back to backpack','बैकपैक पर लौटें');
+}
+function openMenu(type){openMenuBase(type);renderInventoryUI(type)}
+function startNewExpedition(){if(!window.confirm(bi('Start a new expedition? Current progress will be reset.','नई यात्रा शुरू करें? मौजूदा प्रगति मिट जाएगी।')))return;restartRequested=true;menuType='end';closeMenu();restartRequested=false}
+
+function closeMenu(){if(['medslot','collection','record','trophy'].includes(menuType)){openMenu('bag');return}$('inventoryPanel').style.display='none';$('awardScene').style.display='none';$('newExpedition').style.display='none';stopVoice();if(menuType==='dead'){warmth=100;nightWarn=false}if(menuType==='end'&&restartRequested){worldTime=.36;warmth=100;nightWarn=false}if(menuType==='dead'||menuType==='end'){shieldTime=shieldCD=deterrentTime=deterrentCD=emergencyTime=emergencyCD=pulseTime=0}if(menuType==='dead'){px=0;pz=166;yaw=0;pitch=.12;health=100;stam=100;downed=false;grace=10;combat=0;hit=0;save()}
+ else if(menuType==='end'&&restartRequested){px=0;pz=166;yaw=0;pitch=.12;health=100;stam=100;stage=0;done=false;downed=false;medkits=0;collected.clear();elapsed=0;rations=2;grace=10;save()}
+ menu=false;menuType='';keys={};$('menu').style.display='none'}
+
+let mapView={x:0,z:0,span:440};
+function mapCenter(){let span=440/mapZoom,lim=220-span/2;return {x:Math.max(-lim,Math.min(lim,px)),z:Math.max(-lim,Math.min(lim,pz)),span}}
+function mapDraw(canvas,view,mini=false){let c=canvas.getContext('2d'),n=canvas.width,sc=n/view.span,left=view.x-view.span/2,top=view.z-view.span/2,cell=mini?4:4;
+ c.clearRect(0,0,n,n);c.fillStyle='#24352a';c.fillRect(0,0,n,n);
+ for(let x=0;x<n;x+=cell)for(let y=0;y<n;y+=cell){let X=left+x/sc,Z=top+y/sc,v=H(X,Z);c.fillStyle=Math.abs(X)>220||Math.abs(Z)>220?'#1a241c':river(X,Z)<5?'#527e76':'rgb('+Math.round(47+v*3)+','+Math.round(65+v*3)+','+Math.round(40+v*2)+')';c.fillRect(x,y,cell,cell)}
+ const point=(x,z)=>[(x-left)*sc,(z-top)*sc],mark=(x,z,r,col)=>{let [a,b]=point(x,z);if(a<0||a>n||b<0||b>n)return;c.fillStyle=col;c.beginPath();c.arc(a,b,r,0,7);c.fill()};
+ for(let [x,z] of safeCenters){let [a,b]=point(x,z);c.strokeStyle='#95c9a4';c.lineWidth=1.3;c.beginPath();c.arc(a,b,safeRadius*sc,0,Math.PI*2);c.stroke()}
+ for(let i=0;i<6;i++)mark(...sites[i],mini?2.4:4,i===stage?'#f2ca79':i<stage?'#90b795':'#69765f');
+ if(!mini)for(let m of medSites)if(!collected.has(m.id))mark(m.x,m.z,2.5,'#e0e1c2');
+ for(let a of fauna)if(Math.hypot(a.x-px,a.z-pz)<(mini?22:35))mark(a.x,a.z,mini?1.8:3.1,animalInfo(a).color);
+ if(pin)mark(pin.x,pin.z,mini?2:5,'#8ce2ce');
+ let [a,b]=point(px,pz);c.save();c.translate(a,b);c.rotate(yaw);c.fillStyle='#fff3cf';c.beginPath();c.moveTo(0,-(mini?5:7));c.lineTo(mini?3.5:5,mini?4:6);c.lineTo(0,2);c.lineTo(mini?-3.5:-5,mini?4:6);c.closePath();c.fill();c.restore();
+ c.fillStyle='#f3dfad';c.font=mini?'9px system-ui':'12px system-ui';c.fillText('N',n-15,13)}
+function paintMap(){mapView=mapCenter();mapDraw($('map'),mapView);$('mapscale').textContent=mapZoom+'× · '+bi('Click to mark','निशान लगाने के लिए क्लिक करें')}
+$('zin').onclick=()=>{mapZoom=Math.min(4,mapZoom*2);paintMap()};$('zout').onclick=()=>{mapZoom=Math.max(1,mapZoom/2);paintMap()};$('clearpin').onclick=()=>{pin=null;paintMap()};
+$('map').onclick=e=>{let r=e.currentTarget.getBoundingClientRect();pin={x:mapView.x+((e.clientX-r.left)/r.width-.5)*mapView.span,z:mapView.z+((e.clientY-r.top)/r.height-.5)*mapView.span};paintMap()};
+function miniUpdate(t){if(t<miniTick)return;miniTick=t+.35;mapDraw($('mini'),{x:px,z:pz,span:75},true)}
+
+$('begin').onclick=()=>{active=true;initAudio();$('start').style.display='none';if(downed){openMenu('dead');return}if(done){openMenu('end');return}if(!done){say('Follow the bearing to the first watch.');speakPair(lines.start,true)}};$('resume').onclick=closeMenu;
+
+cv.style.touchAction='none';cv.style.cursor='grab';
+function lookBy(dx,dy){yaw=(yaw+dx*.004)%(Math.PI*2);pitch=Math.max(-1.15,Math.min(1.15,pitch-dy*.003))}
+cv.addEventListener('pointerdown',e=>{if(!active||menu||document.pointerLockElement===cv)return;dragLook=true;dragX=e.clientX;dragY=e.clientY;cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing'});
+cv.addEventListener('pointermove',e=>{if(!dragLook||menu||document.pointerLockElement===cv)return;lookBy(e.clientX-dragX,e.clientY-dragY);dragX=e.clientX;dragY=e.clientY});
+function stopDrag(){dragLook=false;cv.style.cursor='grab'}
+cv.addEventListener('pointerup',stopDrag);cv.addEventListener('pointercancel',stopDrag);cv.addEventListener('lostpointercapture',stopDrag);
+document.addEventListener('mousemove',e=>{if(active&&!menu&&document.pointerLockElement===cv)lookBy(e.movementX,e.movementY)});
+function toggleLook(){if(document.pointerLockElement){document.exitPointerLock();return}try{let p=cv.requestPointerLock();p?.catch?.(()=>say('माउस खींचकर कैमरा घुमाएँ।'))}catch(e){say('माउस खींचकर कैमरा घुमाएँ।')}}
+
+document.addEventListener('keydown',e=>{let k=e.key.toLowerCase();if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();if(!active||downed)return;if(e.repeat){keys[k]=true;return}if(k==='escape'){if(menu)closeMenu();else openMenu('pause');return}if(k==='b'||k==='m'){if(menu)closeMenu();else openMenu(k==='b'?'bag':'map');return}if(menu)return;if(k==='t'){restAtShelter();return}if(k==='g'){openGuide();return}if(k==='r'){activateShield();return}if(k==='f'){activateDeterrent();return}if(k==='n'){voiceEnabled=!voiceEnabled;if(!voiceEnabled)stopVoice();voiceControls();return}if(k==='l'){voiceLang=voiceLang==='en'?'hi':voiceLang==='hi'?'both':'en';stopVoice();voiceControls();return}if(k==='c'){toggleLook();return}keys[k]=true;if(k==='e'){if(stage<6&&dist(stage)<5)examine();else if(!takeMed())say('पास में कोई शिलालेख या मेडिकिट नहीं है।')}if(k==='h')useMed();if(k===' '){punch=.42;rustle(.15,.15,650)}if(k==='v'){muted=!muted;soundGain();say(muted?'Sound muted':'Sound enabled')}if(k==='q'&&rations>0){rations--;stam=100;say('Field supply used. Stamina restored.');save()}});
+document.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);window.addEventListener('blur',()=>{keys={};if(active&&!menu)openMenu('pause')});
+
+let dynamic=gl.createBuffer(),lastSave=0;
+function player(y){let b=new Builder(),C=Math.cos(yaw),S=Math.sin(yaw),p=(x,Y,z)=>[px+C*x-S*z,y+Y,pz+S*x+C*z],coat=[.19,.23,.20],leather=[.34,.24,.15],skin=[.55,.37,.25],boot=[.20,.16,.11],stride=Math.sin(walk)*.30;
+ function box(x,Y,z,a,h,d,c){let q=p(x,Y,z);b.box(...q,a,h,d,c,0,-yaw)}
+ function tube(a,c,r,s,col){b.tube(p(...a),p(...c),r,s,col)}
+ for(let side of [-1,1]){let x=side*.16,st=side*stride; tube([x,.92,0],[x,.52,st*.5],.13,.11,coat);tube([x,.52,st*.5],[x,.15,st],.11,.09,coat);box(x,.10,st-.07,.22,.20,.39,boot)}
+ box(0,1.22,0,.62,.69,.34,coat);box(0,.94,0,.64,.10,.36,leather);let head=p(0,1.75,0);b.blob(...head,.20,.25,.20,skin,0,8,5);let hair=p(0,1.87,.025);b.blob(...hair,.21,.15,.21,[.13,.10,.07],0,8,4);
+ box(0,1.27,.28,.49,.62,.27,leather);box(0,1.46,.42,.46,.18,.12,[.43,.31,.19]);box(0,1.12,.43,.32,.09,.09,[.23,.17,.11]);
+ for(let side of [-1,1]){let f=side===1&&punch>0?Math.sin(punch/.42*Math.PI):0,x=side*.40,z=-f*.57-side*stride*.3;tube([x,1.48,0],[x,1.18,z*.6],.12,.10,coat);tube([x,1.18,z*.6],[x,1.02+f*.24,z],.10,.085,coat);let h=p(x,1.00+f*.24,z);b.blob(...h,.105,.12,.105,skin,0,6,3)}
+ if(done)packRelic(b,p);return b}
+function blocked(x,z){if(Math.abs(x)>211||Math.abs(z)>211)return true;for(let i=0;i<6;i++){let [a,b]=sites[i];if(Math.hypot(x-a,z-b)<(i===5?1.6:1))return true}let ix=Math.floor(x/CH),iz=Math.floor(z/CH);for(let a=ix-1;a<=ix+1;a++)for(let b=iz-1;b<=iz+1;b++)for(let [X,Z] of trees.get(a+','+b)||[])if(Math.hypot(x-X,z-Z)<.65)return true;return false}
+function dirText(a){let d=bearing(a),hi={N:'उत्तर',NE:'उत्तर-पूर्व',E:'पूर्व',SE:'दक्षिण-पूर्व',S:'दक्षिण',SW:'दक्षिण-पश्चिम',W:'पश्चिम',NW:'उत्तर-पश्चिम'};return bi(d,hi[d])}
+function bearing(a){return ['N','NE','E','SE','S','SW','W','NW'][((Math.round(a/(Math.PI/4))%8)+8)%8]}
+function frame(ms){let t=ms/1000,dt=Math.min(.045,(ms-last)/1000||0);last=ms;let state=skyState(worldTime);currentDay=state.day;let w=Math.round(innerWidth*Math.min(devicePixelRatio,1.5)),h=Math.round(innerHeight*Math.min(devicePixelRatio,1.5));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}gl.viewport(0,0,w,h);
+ if(active&&!menu){elapsed+=dt;worldTime+=dt/720;survivalTick(dt,state);safetyTick(dt,!!keys.shift);if(keys.arrowleft)yaw-=dt*1.8;if(keys.arrowright)yaw+=dt*1.8;if(keys.arrowup)pitch=Math.max(-1.05,pitch-dt);if(keys.arrowdown)pitch=Math.min(1.05,pitch+dt);let f=(keys.w?1:0)-(keys.s?1:0),r=(keys.d?1:0)-(keys.a?1:0),l=Math.hypot(f,r),run=keys.shift&&l&&(stam>1||emergencyTime>0);if(l){let v=(emergencyTime>0&&keys.shift?9:run?5.8:3.1)*(river(px,pz)<5?.58:1)*dt/l,dx=(Math.sin(yaw)*f+Math.cos(yaw)*r)*v,dz=(-Math.cos(yaw)*f+Math.sin(yaw)*r)*v;if(!blocked(px+dx,pz))px+=dx;if(!blocked(px,pz+dz))pz+=dz;walk+=dt*(run?12:8)}stam=Math.max(0,Math.min(100,stam+(run?-19:13)*dt));punch=Math.max(0,punch-dt);notice=Math.max(0,notice-dt);if(!notice)$('msg').style.display='none';if(elapsed-lastSave>5){save();lastSave=elapsed}}
+ if(active&&!menu&&!downed){faunaTick(dt,t);audioTick(t,!!(keys.w||keys.a||keys.s||keys.d),!!keys.shift);nightAudio(t,state);miniUpdate(t)}
+ $('clockTime').textContent=clockText(worldTime);$('dayPhase').textContent=state.day>.85?bi('Daylight','दिन'):state.day<.12?bi('Night','रात'):state.phase<.5?bi('Dawn','सुबह'):bi('Dusk','साँझ');$('warmFill').style.width=warmth+'%';$('warmText').textContent=bi('Warmth','गर्माहट')+' '+Math.round(warmth)+'%';let protectedZone=!!safeAt(px,pz);$('shieldVignette').style.opacity=shieldTime>0?'1':'0';$('safetyHud').textContent=[bi(protectedZone?'Safe zone':'Wilderness',protectedZone?'सुरक्षित क्षेत्र':'जंगल'),bi('Shield','शील्ड')+' R · '+(shieldTime>0?Math.ceil(shieldTime)+'s':shieldCD>0?Math.ceil(shieldCD)+'s':bi('Ready','तैयार')),bi('Deterrent','दूर रखने का साउंड')+' F · '+(deterrentCD>0?Math.ceil(deterrentCD)+'s':bi('Ready','तैयार')),bi('Emergency sprint','इमरजेंसी स्प्रिंट')+' Shift · '+(emergencyTime>0?Math.ceil(emergencyTime)+'s':emergencyCD>0?Math.ceil(emergencyCD)+'s':bi('Ready','तैयार'))].join(String.fromCharCode(10));
+$('healthbar').style.width=health+'%';$('hp').textContent=Math.ceil(health)+'%';$('medCount').textContent=bi('Medkits','मेडिकिट')+' '+medkits+' · '+bi('H use','H दबाएँ');$('hurt').style.opacity=String(Math.max(hit*.9,combat>0?.10:0));
+ let y=H(px,pz),dx=Math.sin(yaw),dz=-Math.cos(yaw),eye=[px-dx*5.8+Math.cos(yaw)*.85,y+2.8+pitch*3,pz-dz*5.8+Math.sin(yaw)*.85];if(hit>0){eye[0]+=Math.sin(t*95)*hit*.09;eye[1]+=Math.cos(t*82)*hit*.06}eye[1]=Math.max(eye[1],H(eye[0],eye[2])+1.1);let target=[px+dx*2,y+1.45-pitch*2,pz+dz*2];
+ renderSky(state,eye,target,t);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform3fv(ulLight,state.light);gl.uniform3fv(ulSky,state.horizon);gl.uniform1f(ulDay,state.day);gl.uniformMatrix4fv(uv,false,mul(perspective(w/h),look(eye,target)));gl.uniform3fv(ue,eye);gl.uniform1f(ut,t);
+ let ix=Math.floor(px/CH),iz=Math.floor(pz/CH);for(let a=ix-4;a<=ix+4;a++)for(let b=iz-4;b<=iz+4;b++)if(Math.hypot((a+.5)*CH-px,(b+.5)*CH-pz)<137)draw(chunk(a,b));
+ for(let i=0;i<6;i++){if(dist(i)<145){draw(landmarks[i]);let [x,z]=sites[i],b=new Builder(),Y=H(x,z)+1.9;if(i===5&&stage===5){worldRelic(b,x,Y+.68,z,t);draw(upload(b,dynamic))}else if(i>=stage){b.blob(x,Y+.35+Math.sin(t*1.8)*.07,z,.28,.42,.28,gold,4,6,3);draw(upload(b,dynamic))}}}
+ drawFauna(t);drawMeds();drawSafety(t);fireflies(t,state);wildlifeUpdate();let b=player(y);draw(upload(b,dynamic));
+ $('bar').style.width=stam+'%';$('stam').textContent=Math.round(stam)+'%';$('compass').textContent=bi('Facing','दिशा')+' '+dirText(yaw)+(muted?' · Sound off':'')+(pin?' · '+bi('Pin','निशान')+' '+dirText(Math.atan2(pin.x-px,-(pin.z-pz))):'')+' · '+Math.floor(elapsed/60)+':'+String(Math.floor(elapsed%60)).padStart(2,'0');$('goal').textContent=stage===6?bi('Expedition complete','अभियान पूरा'):stage===5?bi('Find the final memory','अंतिम स्मृति खोजें'):sacred[stage].title+' · '+bi('Inscription','शिलालेख');if(stage<6){let [x,z]=sites[stage],angle=Math.atan2(x-px,-(z-pz));$('distance').textContent=dirText(angle)+' · '+Math.round(dist(stage))+' m · '+stage+'/5 '+bi('inscriptions','शिलालेख')}else $('distance').textContent=bi('Parashurama’s memory recovered','परशुराम की स्मृति प्राप्त हुई');
+ let near=stage<6&&dist(stage)<5;let medNear=nearMed();$('prompt').style.display=active&&!menu&&(near||medNear)?'block':'none';$('prompt').textContent=near?(stage===5?bi('E · Recover memory','E · अंतिम स्मृति प्राप्त करें'):bi('E · Read inscription','E · शिलालेख पढ़ें')):bi('E · Pick up medkit','E · मेडिकिट उठाएँ');voiceTick(t);requestAnimationFrame(frame)}
+$('newExpedition').onclick=startNewExpedition;voiceControls();requestAnimationFrame(frame);
+</script></body></html>
